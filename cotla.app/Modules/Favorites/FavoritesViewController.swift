@@ -91,6 +91,12 @@ class FavoritesViewController: UIViewController {
     // ponytail: uma requisição por favorito em sequência; trocar por um endpoint em lote se a lista crescer
     @objc private func refreshQuotes() {
         Task {
+            // Fora do pregão a cotação não muda: mostra o que já está salvo, sem gastar requisição.
+            guard BusinessDays.isMarketOpen() else {
+                reload(with: FavoritesStore.all())
+                return refreshControl.endRefreshing()
+            }
+
             var updated: [StockEntity] = []
 
             for favorite in FavoritesStore.all() {

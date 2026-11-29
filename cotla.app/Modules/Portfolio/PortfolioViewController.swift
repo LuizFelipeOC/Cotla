@@ -317,14 +317,19 @@ class PortfolioViewController: UIViewController {
             var quotes: [String: (price: Double, logo: String?)] = [:]
             let current = PortfolioStore.all()
 
-            for position in current where position.kind == .treasury {
+            // Fora do pregão a cotação não muda: só busca de novo quem ainda não tem nada salvo.
+            // Cripto negocia 24h, então fica fora dessa regra (loop logo abaixo).
+            let marketOpen = BusinessDays.isMarketOpen()
+
+            for position in current where position.kind == .treasury && (marketOpen || position.currentPrice == nil) {
                 let bond = try? await ApiService.shared.getTreasury(page: 1, search: position.symbol).results.first { $0.symbol == position.symbol }
                 if let price = bond?.sellPrice {
                     quotes[Self.key(position.kind, position.symbol)] = (price, nil)
                 }
             }
 
-            for position in current where position.kind.isListedOnB3 && !position.isClosed {
+            for position in current where position.kind.isListedOnB3 && !position.isClosed
+                                      && (marketOpen || position.currentPrice == nil) {
                 if let stock = try? await PortfolioQuotes.stock(symbol: position.symbol) {
                     quotes[Self.key(position.kind, position.symbol)] = (stock.quote.lastPrice, stock.logoUrl)
                 }

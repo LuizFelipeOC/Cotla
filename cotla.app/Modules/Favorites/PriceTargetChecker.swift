@@ -39,6 +39,9 @@ enum PriceTargetChecker {
     /// Busca a cotação de cada mira (no máximo `PriceTargetStore.limit`) e, pra quem cruzou o valor,
     /// notifica e libera a vaga. Mesmo jeito de buscar da tela de Favoritos: não cobre cripto/Tesouro.
     static func checkTargets() async {
+        // Fora do pregão o preço não muda: não vale gastar requisição nem o orçamento do background refresh.
+        guard BusinessDays.isMarketOpen() else { return }
+
         for target in PriceTargetStore.all() {
             guard let response = try? await ApiService.shared.getAllTickers(for: 1, search: target.symbol, kind: nil),
                   let price = response.results.first(where: { $0.symbol == target.symbol })?.quote.lastPrice else { continue }

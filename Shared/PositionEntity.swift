@@ -474,6 +474,17 @@ nonisolated enum BusinessDays {
         return count
     }
 
+    /// B3 em pregão: dia útil e dentro do horário de negociação (10h–18h, horário de Brasília).
+    /// ponytail: horário fixo, sem pregão estendido nem fechamento antecipado em véspera de feriado.
+    static func isMarketOpen(at date: Date = Date()) -> Bool {
+        guard isBusinessDay(date) else { return false }
+
+        var saoPaulo      = Calendar(identifier: .gregorian)
+        saoPaulo.timeZone = TimeZone(identifier: "America/Sao_Paulo") ?? .current
+
+        return (10..<18).contains(saoPaulo.component(.hour, from: date))
+    }
+
     static func isBusinessDay(_ date: Date) -> Bool {
         let parts = calendar.dateComponents([.year, .month, .day, .weekday], from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day,

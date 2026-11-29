@@ -55,4 +55,19 @@ struct BusinessDaysTests {
     func sameStartAndEndCountsZero() {
         #expect(BusinessDays.count(from: "2026-01-05", to: "2026-01-05") == 0)
     }
+
+    private static func saoPauloDate(_ iso: String, hour: Int) -> Date {
+        var calendar      = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Sao_Paulo")!
+        let parts         = iso.split(separator: "-").compactMap { Int($0) }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: hour))!
+    }
+
+    @Test("Mercado só está aberto em dia útil e entre 10h e 18h, horário de Brasília")
+    func marketOpenWindow() {
+        #expect(BusinessDays.isMarketOpen(at: Self.saoPauloDate("2026-01-05", hour: 14)) == true)  // segunda, 14h
+        #expect(BusinessDays.isMarketOpen(at: Self.saoPauloDate("2026-01-05", hour: 9)) == false)  // antes de abrir
+        #expect(BusinessDays.isMarketOpen(at: Self.saoPauloDate("2026-01-05", hour: 19)) == false) // depois de fechar
+        #expect(BusinessDays.isMarketOpen(at: Self.saoPauloDate("2026-01-03", hour: 14)) == false) // sábado
+    }
 }
