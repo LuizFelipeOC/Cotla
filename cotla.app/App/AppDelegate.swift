@@ -8,14 +8,17 @@
 import UIKit
 import SDWebImage
 import SDWebImageSVGCoder
+import UserNotifications
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         SDImageCodersManager.shared.addCoder(SDImageSVGCoder.shared)
+
+        UNUserNotificationCenter.current().delegate = self
+        PortfolioNotifications.requestAuthorization()
+
         return true
     }
 
@@ -33,6 +36,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
 
+}
 
+extension AppDelegate: UNUserNotificationCenterDelegate {
+    /// Sem isso, o aviso não aparece quando o app já está aberto.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
 }
 

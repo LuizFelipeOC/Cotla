@@ -356,6 +356,13 @@ class PortfolioViewController: UIViewController {
 
             let today = Self.day.format(Date())
 
+            // Reusa os proventos já buscados para avisar de data com e pagamento sem nova requisição.
+            let upcomingDividends = current.flatMap { position -> [UpcomingDividend] in
+                guard let dividends = dividendsByKey[Self.key(position.kind, position.symbol)] else { return [] }
+                return position.upcomingDividends(from: dividends, today: today)
+            }
+            PortfolioNotifications.schedule(positions: current, dividends: upcomingDividends, today: today)
+
             // Renda fixa: rende com o CDI do BCB desde a aplicação e vale o líquido de um resgate hoje.
             // Falha no BCB mantém o último valor calculado.
             var fixedIncomeByKey: [String: FixedIncome] = [:]
