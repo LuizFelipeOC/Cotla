@@ -126,6 +126,14 @@ class PortfolioViewController: UIViewController {
     private lazy var summaryStack: UIStackView = {
         let firstRow   = UIStackView(arrangedSubviews: [investedLabel, resultLabel])
         let secondRow  = UIStackView(arrangedSubviews: [dividendsLabel, returnLabel])
+        firstRow.spacing  = 8
+        secondRow.spacing = 8
+
+        // Valores grandes ("Variação -R$ 12.345,67 (-12.34%)") cortavam com "...": a fonte diminui até caber.
+        for label in [investedLabel, resultLabel, dividendsLabel, returnLabel] {
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor        = 0.7
+        }
 
         let footer     = UIStackView(arrangedSubviews: [firstRow, secondRow, realizedLabel])
         footer.axis    = .vertical

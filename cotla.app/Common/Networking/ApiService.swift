@@ -108,6 +108,25 @@ class ApiService: ApiServiceProtocol {
         }
     }
 
+    /// No plano gratuito a brapi recusa pedidos com mais de 90 dias entre as datas (DATE_WINDOW_EXCEEDED).
+    /// Períodos maiores vão em janelas de até 90 dias, juntadas na ordem. Janela que falhar fica de fora
+    /// (ex.: antes de o ativo existir), então o resultado pode ter buracos; vazio se nada vier.
+    func getHistoricalPrices(symbol: String, startDate: String, endDate: String) async -> [HistoricalPriceEntity] {
+        let style = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
+        guard var windowStart = try? Date(startDate, strategy: style), let end = try? Date(endDate, strategy: style) else { return [] }
+
+        var prices: [HistoricalPriceEntity] = []
+        while windowStart <= end {
+            let windowEnd = min(windowStart.addingTimeInterval(89 * 86_400), end)
+            let response  = try? await getHistorical(symbol: symbol, startDate: style.format(windowStart), endDate: style.format(windowEnd))
+
+            prices    += response?.results.first?.data.historicalDataPrice ?? []
+            windowStart = windowEnd.addingTimeInterval(86_400)
+        }
+
+        return prices
+    }
+
     func getDividends(symbol: String) async throws -> DividendsResponse {
         var components = URLComponents(string: "\(baseUrl)/stocks/dividends")
         components?.queryItems = [

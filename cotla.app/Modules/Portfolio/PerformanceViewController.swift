@@ -276,9 +276,7 @@ class PerformanceViewController: UIViewController {
     /// Variação acumulada desde o primeiro dia do gráfico, nos mesmos dias do CDI. Vazio se a brapi não responder.
     private static func indexCurve(symbol: String, days: [CdiDayEntity],
                                    startDate: String, endDate: String) async -> [PriceChartView.Point] {
-        guard let prices = try? await ApiService.shared.getHistorical(symbol: symbol, startDate: startDate, endDate: endDate)
-            .results.first?.data.historicalDataPrice else { return [] }
-
+        let prices = await ApiService.shared.getHistoricalPrices(symbol: symbol, startDate: startDate, endDate: endDate)
         let closes = closeByDay(prices, days: days)
         guard let base = days.lazy.compactMap({ closes[$0.isoDate] }).first else { return [] }
 
@@ -298,9 +296,8 @@ class PerformanceViewController: UIViewController {
         var pricesBySymbol: [String: [String: Double]] = [:]
 
         for position in positions where position.kind.isListedOnB3 {
-            let prices = try? await ApiService.shared.getHistorical(symbol: position.symbol, startDate: startDate, endDate: endDate)
-                .results.first?.data.historicalDataPrice
-            pricesBySymbol[position.symbol] = Self.closeByDay(prices ?? [], days: days)
+            let prices = await ApiService.shared.getHistoricalPrices(symbol: position.symbol, startDate: startDate, endDate: endDate)
+            pricesBySymbol[position.symbol] = Self.closeByDay(prices, days: days)
         }
 
         // Quantidade 1: o "preço" do dia é o próprio valor líquido da aplicação.
