@@ -129,10 +129,12 @@ extension FavoritesViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let favorite = favorites[indexPath.row]
+
         let remove = UIContextualAction(style: .destructive, title: "Remover") { [weak self] _, _, completion in
             guard let self else { return completion(false) }
 
-            FavoritesStore.toggle(self.favorites[indexPath.row])
+            FavoritesStore.toggle(favorite)
             self.favorites.remove(at: indexPath.row)
             tableView.deleteRows(at: [indexPath], with: .automatic)
             tableView.backgroundView = self.favorites.isEmpty ? self.emptyLabel : nil
@@ -140,6 +142,62 @@ extension FavoritesViewController: UITableViewDataSource, UITableViewDelegate {
         }
         remove.image = UIImage(systemName: "star.slash")
 
-        return UISwipeActionsConfiguration(actions: [remove])
+        let target = UIContextualAction(style: .normal, title: "Mira") { [weak self] _, _, completion in
+            self?.presentPriceTargetAlert(for: favorite)
+            completion(true)
+        }
+        target.image           = UIImage(systemName: "scope")
+        target.backgroundColor = UIColor(named: "BrandGreen")
+
+        return UISwipeActionsConfiguration(actions: [target, remove])
+    }
+
+    /// Define, edita ou remove a mira de preço de um favorito (até `PriceTargetStore.limit` ao mesmo tempo).
+    private func presentPriceTargetAlert(for favorite: StockEntity) {
+        let existing = PriceTargetStore.target(for: favorite.symbol)
+
+        let alert = UIAlertController(title: "Mira de preço: \(favorite.displaySymbol)",
+                                      message: "Avisamos quando o preço cruzar esse valor (checagem a cada hora, no máximo).",
+                                      preferredStyle: .alert)
+
+        var targetField: UITextField!
+        alert.addTextField { field in
+            field.placeholder  = "Preço alvo (R$ 0,00)"
+            field.keyboardType = .numberPad
+            field.delegate     = self
+            field.text         = existing.map { $0.target.asCurrency }
+            targetField        = field
+        }
+
+        if existing != nil {
+            alert.addAction(UIAlertAction(title: "Remover mira", style: .destructive) { _ in
+                PriceTargetStore.remove(symbol: favorite.symbol)
+            })
+        }
+
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Salvar", style: .default) { [weak self] _ in
+            guard let value = CurrencyMask.value(of: targetField), value > 0 else { return }
+
+            let saved = PriceTargetStore.set(symbol: favorite.symbol, name: favorite.displaySymbol,
+                                             target: value, referencePrice: favorite.quote.lastPrice)
+            if !saved {
+                self?.showAlert("Você já tem \(PriceTargetStore.limit) miras. Remova uma antes de adicionar outra.")
+            }
+        })
+
+        present(alert, animated: true)
+    }
+
+    private func showAlert(_ message: String) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+}
+
+extension FavoritesViewController: UITextFieldDelegate {
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        CurrencyMask.apply(to: textField, range: range, replacement: string)
     }
 }

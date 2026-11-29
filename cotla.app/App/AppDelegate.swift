@@ -9,6 +9,7 @@ import UIKit
 import SDWebImage
 import SDWebImageSVGCoder
 import UserNotifications
+import BackgroundTasks
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -19,7 +20,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = self
         PortfolioNotifications.requestAuthorization()
 
+        // Precisa ser síncrono aqui, antes do app terminar de iniciar (exigência do BGTaskScheduler).
+        PriceTargetChecker.register()
+        PriceTargetChecker.scheduleNext()
+
         return true
+    }
+
+    /// Reagenda ao sair pro background: a checagem só roda nesse estado, nunca com o app aberto.
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        PriceTargetChecker.scheduleNext()
     }
 
     // MARK: UISceneSession Lifecycle

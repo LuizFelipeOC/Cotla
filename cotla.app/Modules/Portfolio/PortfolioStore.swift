@@ -4,40 +4,59 @@
 //
 
 import Foundation
+import WidgetKit
 
 /// Carteira no aparelho, que é de onde as telas leem. Com conta, cada mudança também sobe para a nuvem (`PortfolioSync`).
 enum PortfolioStore {
     private static let key         = "portfolio"
     private static let modifiedKey = "portfolioModifiedAt"
+    /// Mesmo grupo nas capabilities do app e do widget (Signing & Capabilities → App Groups).
+    private static let groupId     = "group.com.costa.cotla-app"
 
     /// A carteira foi trocada pela versão da nuvem: telas abertas precisam recarregar.
     static let didReplace = Notification.Name("PortfolioStore.didReplace")
 
+    /// Compartilhado com o widget. Sem a capability configurada ainda, cai no padrão do app (como antes).
+    private static let defaults: UserDefaults = {
+        guard let shared = UserDefaults(suiteName: groupId) else { return .standard }
+        migrateToSharedIfNeeded(shared)
+        return shared
+    }()
+
+    /// Carteiras salvas antes do widget ficavam no UserDefaults padrão: move uma vez para o grupo compartilhado.
+    private static func migrateToSharedIfNeeded(_ shared: UserDefaults) {
+        guard shared.data(forKey: key) == nil, let legacy = UserDefaults.standard.data(forKey: key) else { return }
+        shared.set(legacy, forKey: key)
+        shared.set(UserDefaults.standard.object(forKey: modifiedKey), forKey: modifiedKey)
+    }
+
     /// Hora da última edição feita neste aparelho. nil em carteiras de antes da sincronização.
     static var modifiedAt: Date? {
-        UserDefaults.standard.object(forKey: modifiedKey) as? Date
+        defaults.object(forKey: modifiedKey) as? Date
     }
 
     static func all() -> [PositionEntity] {
-        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
+        guard let data = defaults.data(forKey: key) else { return [] }
         return (try? JSONDecoder().decode([PositionEntity].self, from: data)) ?? []
     }
 
     /// `touch: false` para atualizações que não são edição do usuário (cotações, proventos, rendimento),
     /// senão um aparelho desatualizado passaria a parecer o mais recente só por ter aberto o app.
     static func save(_ positions: [PositionEntity], touch: Bool = true) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(positions), forKey: key)
+        defaults.set(try? JSONEncoder().encode(positions), forKey: key)
         if touch {
-            UserDefaults.standard.set(Date(), forKey: modifiedKey)
+            defaults.set(Date(), forKey: modifiedKey)
         }
         PortfolioSync.push()
+        WidgetCenter.shared.reloadTimelines(ofKind: "CotlaWidget")
     }
 
     /// Versão que veio da nuvem: substitui a local sem contar como edição deste aparelho e sem subir de volta.
     static func replace(with positions: [PositionEntity], modifiedAt: Date?) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(positions), forKey: key)
-        UserDefaults.standard.set(modifiedAt, forKey: modifiedKey)
+        defaults.set(try? JSONEncoder().encode(positions), forKey: key)
+        defaults.set(modifiedAt, forKey: modifiedKey)
         NotificationCenter.default.post(name: didReplace, object: nil)
+        WidgetCenter.shared.reloadTimelines(ofKind: "CotlaWidget")
     }
 
     /// Adicionar um ativo que já está na carteira soma ao que existe, recalculando o preço médio.

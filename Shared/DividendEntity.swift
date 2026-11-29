@@ -31,4 +31,13 @@ nonisolated class CashDividendEntity: Decodable {
     let exDate: String?
     /// Data com: último dia em que quem tem a cota recebe o provento.
     let lastDatePrior: String?
+
+    /// Classe não ganha init de membros de graça como struct; este é só para montar em teste.
+    init(rate: Double, label: String? = nil, paymentDate: String? = nil, exDate: String? = nil, lastDatePrior: String? = nil) {
+        self.rate          = rate
+        self.label         = label
+        self.paymentDate   = paymentDate
+        self.exDate        = exDate
+        self.lastDatePrior = lastDatePrior
+    }
 }

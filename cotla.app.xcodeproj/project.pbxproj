@@ -7,17 +7,51 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06051E7E704628BA7154017E /* CotlaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 98F012B18B971F7B48984A14 /* CotlaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7046BC933058B78E004E8462 /* SDWebImage in Frameworks */ = {isa = PBXBuildFile; productRef = 7046BC923058B78E004E8462 /* SDWebImage */; };
 		7046BC953058B78E004E8462 /* SDWebImageMapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7046BC943058B78E004E8462 /* SDWebImageMapKit */; };
 		7046BC983058B7A4004E8462 /* SDWebImageSVGCoder in Frameworks */ = {isa = PBXBuildFile; productRef = 7046BC973058B7A4004E8462 /* SDWebImageSVGCoder */; };
 		7046BCA33058C1A0004E8462 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 7046BCA23058C1A0004E8462 /* Supabase */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		8C2B7CB2414552804B019426 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7038A89E3050D2BD004638D6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BFBA7903D5457362237920EC;
+			remoteInfo = CotlaWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3E33E99BCF8A070052F40015 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				06051E7E704628BA7154017E /* CotlaWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		6D74D185075740D21620A77B /* CotlaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CotlaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7038A8A63050D2BD004638D6 /* cotla.app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = cotla.app.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		98F012B18B971F7B48984A14 /* CotlaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CotlaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3EE6B4F3C9A92BDA5E13C234 /* Exceptions for "CotlaWidget" folder in "CotlaWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BFBA7903D5457362237920EC /* CotlaWidget */;
+		};
 		7038A8B83050D2BF004638D6 /* Exceptions for "cotla.app" folder in "cotla.app" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -28,6 +62,19 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		0EF09CD0F861835167BCDB6D /* CotlaWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3EE6B4F3C9A92BDA5E13C234 /* Exceptions for "CotlaWidget" folder in "CotlaWidget" target */,
+			);
+			path = CotlaWidget;
+			sourceTree = "<group>";
+		};
+		5E145815B450DF979CE3503A /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		7038A8A83050D2BD004638D6 /* cotla.app */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -36,9 +83,21 @@
 			path = cotla.app;
 			sourceTree = "<group>";
 		};
+		D729E6B26CA5DF354D60686E /* CotlaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CotlaTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		1E7BE0354F6EFDD2C0DB47D8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7038A8A33050D2BD004638D6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -50,6 +109,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		960FDFA14E99089D9C2468AC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -58,6 +124,9 @@
 			children = (
 				7038A8A83050D2BD004638D6 /* cotla.app */,
 				7038A8A73050D2BD004638D6 /* Products */,
+				0EF09CD0F861835167BCDB6D /* CotlaWidget */,
+				5E145815B450DF979CE3503A /* Shared */,
+				D729E6B26CA5DF354D60686E /* CotlaTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -65,6 +134,8 @@
 			isa = PBXGroup;
 			children = (
 				7038A8A63050D2BD004638D6 /* cotla.app.app */,
+				98F012B18B971F7B48984A14 /* CotlaWidget.appex */,
+				6D74D185075740D21620A77B /* CotlaTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,6 +143,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		334E942B992A0F5372211163 /* CotlaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D7B4A0A76486A5808C2E3C27 /* Build configuration list for PBXNativeTarget "CotlaTests" */;
+			buildPhases = (
+				88BD88E5626C14E893C06A65 /* Sources */,
+				1E7BE0354F6EFDD2C0DB47D8 /* Frameworks */,
+				E416A959CAD350C108E1FD22 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5E145815B450DF979CE3503A /* Shared */,
+				D729E6B26CA5DF354D60686E /* CotlaTests */,
+			);
+			name = CotlaTests;
+			productName = CotlaTests;
+			productReference = 6D74D185075740D21620A77B /* CotlaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		7038A8A53050D2BD004638D6 /* cotla.app */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7038A8B93050D2BF004638D6 /* Build configuration list for PBXNativeTarget "cotla.app" */;
@@ -79,12 +171,15 @@
 				7038A8A23050D2BD004638D6 /* Sources */,
 				7038A8A33050D2BD004638D6 /* Frameworks */,
 				7038A8A43050D2BD004638D6 /* Resources */,
+				3E33E99BCF8A070052F40015 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				2F5A8262831DC96BBE7AF504 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				5E145815B450DF979CE3503A /* Shared */,
 				7038A8A83050D2BD004638D6 /* cotla.app */,
 			);
 			name = cotla.app;
@@ -97,6 +192,27 @@
 			productName = cotla.app;
 			productReference = 7038A8A63050D2BD004638D6 /* cotla.app.app */;
 			productType = "com.apple.product-type.application";
+		};
+		BFBA7903D5457362237920EC /* CotlaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DCDEE83242849F419825A226 /* Build configuration list for PBXNativeTarget "CotlaWidget" */;
+			buildPhases = (
+				5143F862B27A706C21D58B08 /* Sources */,
+				960FDFA14E99089D9C2468AC /* Frameworks */,
+				F08A814497E8824F0B190110 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0EF09CD0F861835167BCDB6D /* CotlaWidget */,
+				5E145815B450DF979CE3503A /* Shared */,
+			);
+			name = CotlaWidget;
+			productName = CotlaWidget;
+			productReference = 98F012B18B971F7B48984A14 /* CotlaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -133,6 +249,8 @@
 			projectRoot = "";
 			targets = (
 				7038A8A53050D2BD004638D6 /* cotla.app */,
+				BFBA7903D5457362237920EC /* CotlaWidget */,
+				334E942B992A0F5372211163 /* CotlaTests */,
 			);
 		};
 /* End PBXProject section */
@@ -145,10 +263,38 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E416A959CAD350C108E1FD22 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F08A814497E8824F0B190110 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5143F862B27A706C21D58B08 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7038A8A23050D2BD004638D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		88BD88E5626C14E893C06A65 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -157,7 +303,33 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		2F5A8262831DC96BBE7AF504 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = CotlaWidget;
+			target = BFBA7903D5457362237920EC /* CotlaWidget */;
+			targetProxy = 8C2B7CB2414552804B019426 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		02DB9BD63632A80D2AD7A9B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RMD4X4Q98F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.costa.cotla-app.CotlaTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		7038A8BA3050D2BF004638D6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReferenceAnchor = 7038A8A83050D2BD004638D6 /* cotla.app */;
@@ -165,6 +337,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = cotla.app/cotla.app.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RMD4X4Q98F;
@@ -198,6 +371,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = cotla.app/cotla.app.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RMD4X4Q98F;
@@ -345,6 +519,77 @@
 			};
 			name = Release;
 		};
+		8D5A6D3667A5FE07E8DDD136 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RMD4X4Q98F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.costa.cotla-app.CotlaTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D7381189571E7B7EFACF22C8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CotlaWidget/CotlaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RMD4X4Q98F;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CotlaWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CotlaWidget;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.costa.cotla-app.CotlaWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DFC5BFDF1E45715796784752 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = CotlaWidget/CotlaWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RMD4X4Q98F;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CotlaWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CotlaWidget;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.costa.cotla-app.CotlaWidget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -362,6 +607,24 @@
 			buildConfigurations = (
 				7038A8BA3050D2BF004638D6 /* Debug */,
 				7038A8BB3050D2BF004638D6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D7B4A0A76486A5808C2E3C27 /* Build configuration list for PBXNativeTarget "CotlaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02DB9BD63632A80D2AD7A9B2 /* Release */,
+				8D5A6D3667A5FE07E8DDD136 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DCDEE83242849F419825A226 /* Build configuration list for PBXNativeTarget "CotlaWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DFC5BFDF1E45715796784752 /* Release */,
+				D7381189571E7B7EFACF22C8 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
