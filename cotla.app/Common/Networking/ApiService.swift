@@ -24,7 +24,8 @@ protocol ApiServiceProtocol {
 class ApiService: ApiServiceProtocol {
     static let shared = ApiService()
 
-    let baseUrl: String = "https://brapi.dev/api/v2"
+    /// Edge Function "brapi" no Supabase: repassa para brapi.dev/api/v2 com o token guardado no servidor.
+    let baseUrl: String = "https://\(AppConfig.supabaseHost)/functions/v1/brapi"
     let limit: Int = 50
 
 
@@ -48,11 +49,8 @@ class ApiService: ApiServiceProtocol {
             throw CotlaError.invalidURL
         }
 
-        let (data, response) = try await URLSession.shared.data(from: url)
-
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw CotlaError.invalidResponse
-        }
+        // Passa pela Edge Function, que exige a anon key no header.
+        let data = try await authorizedData(from: url)
 
         let decoder = JSONDecoder()
 
@@ -282,9 +280,8 @@ class ApiService: ApiServiceProtocol {
     private func authorizedData(from url: URL, retriesLeft: Int = 1) async throws -> Data {
         var request = URLRequest(url: url)
 
-        if !AppConfig.brapiToken.isEmpty {
-            request.setValue("Bearer \(AppConfig.brapiToken)", forHTTPHeaderField: "Authorization")
-        }
+        request.setValue("Bearer \(AppConfig.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(AppConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
 
         let (data, response) = try await URLSession.shared.data(for: request)
 
