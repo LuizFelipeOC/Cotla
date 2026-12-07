@@ -23,6 +23,7 @@ struct AccountView: View {
     @State private var confirmDelete          = false
     @State private var confirmUnsyncedSignOut = false
     @State private var isWorking              = false
+    @State private var showPlans              = false
     @State private var errorMessage: String?
 
     private let brand = Color("BrandGreen")
@@ -31,6 +32,25 @@ struct AccountView: View {
         NavigationStack {
             Form {
                 header
+
+                Section {
+                    LabeledContent {
+                        Text(Plan.name).foregroundStyle(brand).bold()
+                    } label: {
+                        row("Seu plano", icon: "crown.fill", color: brand)
+                    }
+
+                    Button { showPlans = true } label: {
+                        row("Ver planos", icon: "list.bullet.rectangle.fill", color: .orange)
+                    }
+                    .foregroundStyle(.primary)
+                } header: {
+                    Text("Plano")
+                } footer: {
+                    if !Plan.isPro {
+                        Text("No Grátis: até \(Plan.freeWalletLimit) carteiras e \(PriceTargetStore.limit) miras de preço.")
+                    }
+                }
 
                 Section("Preferências") {
                     LabeledContent {
@@ -136,6 +156,7 @@ struct AccountView: View {
                 Text("Isso não pode ser desfeito.")
             }
             .disabled(isWorking)
+            .sheet(isPresented: $showPlans) { PlansView(reason: nil) }
         }
     }
 

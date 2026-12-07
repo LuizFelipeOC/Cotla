@@ -15,6 +15,15 @@ class MainTabBarController: UITabBarController {
         configureStyle()
         configureTabBarNavigation()
     }
+
+    /// Mostra os planos uma vez só por instalação: o UserDefaults some ao desinstalar o app.
+    /// Depois disso, eles ficam no Perfil.
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !UserDefaults.standard.bool(forKey: Plan.seenKey) else { return }
+        UserDefaults.standard.set(true, forKey: Plan.seenKey)
+        Plan.presentPlans(from: self)
+    }
     
     private func configureTabBarNavigation() {
         let quotesVC                = QuotesViewController()

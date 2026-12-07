@@ -31,7 +31,6 @@ class PortfolioViewController: UIViewController {
         configure()
 
         NotificationCenter.default.addObserver(self, selector: #selector(portfolioReplaced), name: PortfolioStore.didReplace, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(planChanged), name: Plan.didChange, object: nil)
         refreshQuotes()
     }
 
@@ -39,10 +38,6 @@ class PortfolioViewController: UIViewController {
     @objc private func portfolioReplaced() {
         reload()
         refreshQuotes()
-    }
-
-    @objc private func planChanged() {
-        navigationItem.leftBarButtonItems?.last?.image = UIImage(systemName: Plan.isPro ? "crown.fill" : "crown")
     }
 
     /// Recarrega ao voltar para a aba, já que dá para adicionar ativos a partir da lista de cotações.
@@ -74,13 +69,13 @@ class PortfolioViewController: UIViewController {
         navigationItem.leftBarButtonItem?.tintColor          = UIColor(named: "BrandGreen")
         navigationItem.leftBarButtonItem?.accessibilityLabel = "Perfil"
 
-        // Menu de carteiras ao lado do perfil; montado de novo a cada toque para refletir a lista e o plano.
-        let walletsButton = UIBarButtonItem(title: nil, image: UIImage(systemName: Plan.isPro ? "crown.fill" : "crown"), primaryAction: nil,
+        // Menu de carteiras ao lado do perfil; montado de novo a cada toque para refletir a lista.
+        let walletsButton = UIBarButtonItem(title: nil, image: UIImage(systemName: "wallet.bifold"), primaryAction: nil,
                                             menu: UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] completion in
             completion(self?.walletMenuItems() ?? [])
         }]))
         walletsButton.tintColor          = UIColor(named: "BrandGreen")
-        walletsButton.accessibilityLabel = "Carteiras e plano"
+        walletsButton.accessibilityLabel = "Carteiras"
         navigationItem.leftBarButtonItems?.append(walletsButton)
 
         let appearance = UINavigationBarAppearance()
@@ -327,7 +322,7 @@ class PortfolioViewController: UIViewController {
         let create = UIAction(title: "Nova carteira", subtitle: limitText, image: UIImage(systemName: "plus")) { [weak self] _ in
             guard let self else { return }
             guard wallets.count < Plan.walletLimit else {
-                Plan.presentPaywall(from: self, reason: "O plano grátis tem até \(Plan.freeWalletLimit) carteiras.")
+                Plan.presentPlans(from: self, reason: "O plano grátis tem até \(Plan.freeWalletLimit) carteiras.")
                 return
             }
             self.askWalletName(title: "Nova carteira", current: nil) { PortfolioStore.createWallet(named: $0) }
@@ -347,7 +342,7 @@ class PortfolioViewController: UIViewController {
         let consolidated = UIAction(title: "Patrimônio consolidado", image: UIImage(systemName: "chart.pie")) { [weak self] _ in
             guard let self else { return }
             guard Plan.isPro else {
-                Plan.presentPaywall(from: self, reason: "Veja todas as carteiras somadas, por carteira e por categoria.")
+                Plan.presentPlans(from: self, reason: "O Patrimônio consolidado é do plano Pro. Veja todas as carteiras somadas, por carteira e por categoria.")
                 return
             }
             let screen = UIHostingController(rootView: ConsolidatedView(wallets: PortfolioStore.wallets()))
@@ -356,15 +351,9 @@ class PortfolioViewController: UIViewController {
             self.navigationController?.pushViewController(screen, animated: true)
         }
 
-        let plan = UIAction(title: Plan.isPro ? "Gerenciar assinatura Pro" : "Conhecer o Cotla Pro",
-                            image: UIImage(systemName: "crown")) { [weak self] _ in
-            guard let self else { return }
-            Plan.isPro ? Plan.manageSubscription(from: self) : Plan.presentPaywall(from: self)
-        }
-
         return [UIMenu(title: "Carteiras", options: .displayInline, children: list),
                 UIMenu(options: .displayInline, children: editing),
-                UIMenu(options: .displayInline, children: [consolidated, plan])]
+                UIMenu(options: .displayInline, children: [consolidated])]
     }
 
     private func askWalletName(title: String, current: String?, onSave: @escaping (String) -> Void) {

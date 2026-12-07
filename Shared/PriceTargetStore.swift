@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// Mira de preço: até 5 favoritos, avisados quando o preço cruzar o valor marcado.
+/// Mira de preço: até `limit` favoritos no plano grátis (o app passa o do Pro em `set`), avisados quando o preço cruzar o valor marcado.
 /// Só o app principal confere (em segundo plano), então não precisa do grupo compartilhado com o widget.
 enum PriceTargetStore {
     private static let key = "priceTargets"
@@ -35,7 +35,7 @@ enum PriceTargetStore {
 
     /// false se já tem `limit` miras e esse símbolo não é uma delas.
     @discardableResult
-    static func set(symbol: String, name: String, target: Double, referencePrice: Double) -> Bool {
+    static func set(symbol: String, name: String, target: Double, referencePrice: Double, limit: Int = PriceTargetStore.limit) -> Bool {
         var targets = all()
         guard targets.contains(where: { $0.symbol == symbol }) || targets.count < limit else { return false }
 

@@ -158,7 +158,7 @@ extension FavoritesViewController: UITableViewDataSource, UITableViewDelegate {
         return UISwipeActionsConfiguration(actions: [target, remove])
     }
 
-    /// Define, edita ou remove a mira de preço de um favorito (até `PriceTargetStore.limit` ao mesmo tempo).
+    /// Define, edita ou remove a mira de preço de um favorito (até `Plan.miraLimit` ao mesmo tempo).
     private func presentPriceTargetAlert(for favorite: StockEntity) {
         let existing = PriceTargetStore.target(for: favorite.symbol)
 
@@ -186,9 +186,12 @@ extension FavoritesViewController: UITableViewDataSource, UITableViewDelegate {
             guard let value = CurrencyMask.value(of: targetField), value > 0 else { return }
 
             let saved = PriceTargetStore.set(symbol: favorite.symbol, name: favorite.displaySymbol,
-                                             target: value, referencePrice: favorite.quote.lastPrice)
-            if !saved {
-                self?.showAlert("Você já tem \(PriceTargetStore.limit) miras. Remova uma antes de adicionar outra.")
+                                             target: value, referencePrice: favorite.quote.lastPrice, limit: Plan.miraLimit)
+            guard !saved, let self else { return }
+            if Plan.isPro {
+                self.showAlert("Você já tem \(Plan.miraLimit) miras. Remova uma antes de adicionar outra.")
+            } else {
+                Plan.presentPlans(from: self, reason: "O plano grátis tem até \(PriceTargetStore.limit) miras. Com o Pro, são até \(Plan.proMiraLimit).")
             }
         })
 
