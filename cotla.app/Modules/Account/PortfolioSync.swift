@@ -13,9 +13,11 @@ import UIKit
 /// aparelhos ao mesmo tempo perdem uma delas. Passar para tabelas por posição se isso começar a acontecer.
 enum PortfolioSync {
 
+    /// `data` guarda todas as carteiras. Contas de antes das várias carteiras têm só a lista de posições: vira a "Principal".
+    /// ponytail: versões antigas do app não leem o formato novo e param de sincronizar (tratam como sem rede).
     nonisolated struct Row: Codable {
         let userId: UUID
-        let data: [PositionEntity]
+        let data: [PortfolioStore.Wallet]
         let updatedAt: Date
 
         enum CodingKeys: String, CodingKey {
@@ -23,6 +25,26 @@ enum PortfolioSync {
             case data
             case updatedAt = "updated_at"
         }
+
+        init(userId: UUID, data: [PortfolioStore.Wallet], updatedAt: Date) {
+            self.userId    = userId
+            self.data      = data
+            self.updatedAt = updatedAt
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            userId    = try container.decode(UUID.self, forKey: .userId)
+            updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+            if let wallets = try? container.decode([PortfolioStore.Wallet].self, forKey: .data) {
+                data = wallets
+            } else {
+                let positions = try container.decode([PositionEntity].self, forKey: .data)
+                data = [PortfolioStore.Wallet(id: userId, name: "Principal", positions: positions)]
+            }
+        }
+
+        var isEmpty: Bool { data.allSatisfy { $0.positions.isEmpty } }
     }
 
     /// Conta com que a carteira do aparelho foi sincronizada. nil = criada sem conta (ou conta excluída).
@@ -58,10 +80,10 @@ enum PortfolioSync {
             return // Sem rede: segue com o aparelho; a próxima sincronização junta.
         }
 
-        let local    = PortfolioStore.all()
+        let local    = PortfolioStore.wallets()
         var decision = PortfolioMerge.decide(
-            local: (isEmpty: local.isEmpty, modified: PortfolioStore.modifiedAt, owner: UserDefaults.standard.string(forKey: ownerKey)),
-            remote: remote.map { (isEmpty: $0.data.isEmpty, modified: $0.updatedAt) },
+            local: (isEmpty: local.allSatisfy { $0.positions.isEmpty }, modified: PortfolioStore.modifiedAt, owner: UserDefaults.standard.string(forKey: ownerKey)),
+            remote: remote.map { (isEmpty: $0.isEmpty, modified: $0.updatedAt) },
             userId: user.id.uuidString
         )
 
@@ -116,7 +138,7 @@ enum PortfolioSync {
 
         isPushing = true
         Task {
-            await upload(PortfolioStore.all(), userId: user.id)
+            await upload(PortfolioStore.wallets(), userId: user.id)
             isPushing = false
 
             if needsPush {
@@ -128,8 +150,8 @@ enum PortfolioSync {
 
     /// Falha de rede não perde nada: o aparelho fica mais novo que a nuvem e sobe na próxima sincronização.
     @discardableResult
-    private static func upload(_ positions: [PositionEntity], userId: UUID) async -> Bool {
-        let row = Row(userId: userId, data: positions, updatedAt: PortfolioStore.modifiedAt ?? Date())
+    private static func upload(_ wallets: [PortfolioStore.Wallet], userId: UUID) async -> Bool {
+        let row = Row(userId: userId, data: wallets, updatedAt: PortfolioStore.modifiedAt ?? Date())
 
         do {
             try await SupabaseService.client.from("portfolios").upsert(row).execute()

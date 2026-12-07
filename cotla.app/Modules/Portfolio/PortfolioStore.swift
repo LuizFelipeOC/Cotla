@@ -6,10 +6,20 @@
 import Foundation
 import WidgetKit
 
-/// Carteira no aparelho, que é de onde as telas leem. Com conta, cada mudança também sobe para a nuvem (`PortfolioSync`).
+/// Carteiras no aparelho, que é de onde as telas leem. Com conta, cada mudança também sobe para a nuvem (`PortfolioSync`).
+/// `all()`/`save()` são sempre da carteira ativa, guardada em "portfolio" (a mesma chave que o widget lê);
+/// as outras ficam em "wallets" e trocam de lugar com ela em `switchTo`.
 enum PortfolioStore {
     private static let key         = "portfolio"
     private static let modifiedKey = "portfolioModifiedAt"
+    private static let walletsKey  = "wallets"
+    private static let activeKey   = "activeWallet"
+
+    nonisolated struct Wallet: Codable {
+        let id: UUID
+        var name: String
+        var positions: [PositionEntity]
+    }
     /// Mesmo grupo nas capabilities do app e do widget (Signing & Capabilities → App Groups).
     private static let groupId     = "group.com.costa.cotla-app"
 
@@ -52,9 +62,87 @@ enum PortfolioStore {
     }
 
     /// Versão que veio da nuvem: substitui a local sem contar como edição deste aparelho e sem subir de volta.
-    static func replace(with positions: [PositionEntity], modifiedAt: Date?) {
-        defaults.set(try? JSONEncoder().encode(positions), forKey: key)
+    /// Vazia = volta a uma carteira só, sem nada.
+    static func replace(with wallets: [Wallet], modifiedAt: Date?) {
+        let wallets = wallets.isEmpty ? [Wallet(id: UUID(), name: "Principal", positions: [])] : wallets
+        let active  = wallets.first { $0.id == activeId } ?? wallets[0]
+
+        defaults.set(try? JSONEncoder().encode(wallets), forKey: walletsKey)
+        defaults.set(active.id.uuidString, forKey: activeKey)
         defaults.set(modifiedAt, forKey: modifiedKey)
+        showActive(active.positions)
+    }
+
+    // MARK: - Carteiras
+
+    private static var activeId: UUID? {
+        defaults.string(forKey: activeKey).flatMap(UUID.init)
+    }
+
+    /// Todas, com as posições atuais da ativa. Na primeira vez, a carteira que já existia vira a "Principal".
+    static func wallets() -> [Wallet] {
+        let stored = defaults.data(forKey: walletsKey).flatMap { try? JSONDecoder().decode([Wallet].self, from: $0) } ?? []
+        guard let activeId = activeId, stored.contains(where: { $0.id == activeId }) else {
+            let first = Wallet(id: UUID(), name: "Principal", positions: all())
+            defaults.set(try? JSONEncoder().encode([first]), forKey: walletsKey)
+            defaults.set(first.id.uuidString, forKey: activeKey)
+            return [first]
+        }
+        return stored.map { wallet in
+            guard wallet.id == activeId else { return wallet }
+            var active = wallet
+            active.positions = all()
+            return active
+        }
+    }
+
+    static var activeWallet: Wallet {
+        let list = wallets()
+        return list.first { $0.id == activeId } ?? list[0]
+    }
+
+    /// Trocar de carteira não é edição: não muda a hora nem sobe para a nuvem.
+    static func switchTo(_ id: UUID) {
+        let list = wallets()
+        guard id != activeId, let target = list.first(where: { $0.id == id }) else { return }
+        defaults.set(try? JSONEncoder().encode(list), forKey: walletsKey)
+        defaults.set(id.uuidString, forKey: activeKey)
+        showActive(target.positions)
+    }
+
+    /// Cria vazia e já abre nela. Quem chama confere o limite do plano (`Plan.walletLimit`).
+    static func createWallet(named name: String) {
+        let wallet = Wallet(id: UUID(), name: name, positions: [])
+        saveWallets(wallets() + [wallet])
+        switchTo(wallet.id)
+    }
+
+    static func renameWallet(_ id: UUID, to name: String) {
+        saveWallets(wallets().map { wallet in
+            guard wallet.id == id else { return wallet }
+            var renamed = wallet
+            renamed.name = name
+            return renamed
+        })
+        NotificationCenter.default.post(name: didReplace, object: nil)
+    }
+
+    /// A última não sai. Apagando a ativa, abre a primeira que sobrou.
+    static func deleteWallet(_ id: UUID) {
+        let remaining = wallets().filter { $0.id != id }
+        guard !remaining.isEmpty else { return }
+        if id == activeId { switchTo(remaining[0].id) }
+        saveWallets(remaining)
+    }
+
+    private static func saveWallets(_ list: [Wallet]) {
+        defaults.set(try? JSONEncoder().encode(list), forKey: walletsKey)
+        defaults.set(Date(), forKey: modifiedKey)
+        PortfolioSync.push()
+    }
+
+    private static func showActive(_ positions: [PositionEntity]) {
+        defaults.set(try? JSONEncoder().encode(positions), forKey: key)
         NotificationCenter.default.post(name: didReplace, object: nil)
         WidgetCenter.shared.reloadTimelines(ofKind: "CotlaWidget")
     }
