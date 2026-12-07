@@ -19,6 +19,8 @@ enum PortfolioStore {
         let id: UUID
         var name: String
         var positions: [PositionEntity]
+        /// Metas de alocação desta carteira, em fração (0,4 = 40%) por `AssetKind.rawValue`. nil em carteiras sem metas.
+        var targets: [String: Double]? = nil
     }
     /// Mesmo grupo nas capabilities do app e do widget (Signing & Capabilities → App Groups).
     private static let groupId     = "group.com.costa.cotla-app"
@@ -83,7 +85,7 @@ enum PortfolioStore {
     static func wallets() -> [Wallet] {
         let stored = defaults.data(forKey: walletsKey).flatMap { try? JSONDecoder().decode([Wallet].self, from: $0) } ?? []
         guard let activeId = activeId, stored.contains(where: { $0.id == activeId }) else {
-            let first = Wallet(id: UUID(), name: "Principal", positions: all())
+            let first = Wallet(id: UUID(), name: "Principal", positions: all(), targets: AllocationPlan.legacyTargets())
             defaults.set(try? JSONEncoder().encode([first]), forKey: walletsKey)
             defaults.set(first.id.uuidString, forKey: activeKey)
             return [first]
@@ -125,6 +127,23 @@ enum PortfolioStore {
             return renamed
         })
         NotificationCenter.default.post(name: didReplace, object: nil)
+    }
+
+    /// Metas de alocação da carteira aberta.
+    static var allocationTargets: [AssetKind: Double] {
+        let stored = activeWallet.targets ?? [:]
+        return Dictionary(uniqueKeysWithValues: stored.compactMap { raw, value in AssetKind(rawValue: raw).map { ($0, value) } })
+    }
+
+    /// Salva na carteira aberta e sobe para a nuvem junto com ela.
+    static func setAllocationTargets(_ targets: [AssetKind: Double]) {
+        let id = activeWallet.id
+        saveWallets(wallets().map { wallet in
+            guard wallet.id == id else { return wallet }
+            var updated = wallet
+            updated.targets = Dictionary(uniqueKeysWithValues: targets.map { ($0.key.rawValue, $0.value) })
+            return updated
+        })
     }
 
     /// A última não sai. Apagando a ativa, abre a primeira que sobrou.

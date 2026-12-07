@@ -8,16 +8,13 @@ import Foundation
 /// Metas de alocação por categoria e quanto aportar em cada uma para chegar mais perto delas, só comprando.
 nonisolated enum AllocationPlan {
 
-    private static let key = "allocationTargets"
-
-    /// Metas em fração (0,4 = 40%) por categoria. Ficam só no aparelho.
-    static func loadTargets() -> [AssetKind: Double] {
-        let stored = UserDefaults.standard.dictionary(forKey: key) as? [String: Double] ?? [:]
-        return Dictionary(uniqueKeysWithValues: stored.compactMap { raw, value in AssetKind(rawValue: raw).map { ($0, value) } })
-    }
-
-    static func saveTargets(_ targets: [AssetKind: Double]) {
-        UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: targets.map { ($0.key.rawValue, $0.value) }), forKey: key)
+    /// As metas agora ficam em cada carteira (`PortfolioStore.allocationTargets`). As de antes, únicas no aparelho,
+    /// vão para a carteira "Principal" quando ela é criada a partir da carteira antiga.
+    static func legacyTargets() -> [String: Double]? {
+        let key    = "allocationTargets"
+        let stored = UserDefaults.standard.dictionary(forKey: key) as? [String: Double]
+        UserDefaults.standard.removeObject(forKey: key)
+        return stored
     }
 
     /// Divide `amount` sem vender nada. As categorias que recebem terminam todas na mesma proporção da própria meta

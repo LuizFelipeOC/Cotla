@@ -11,7 +11,7 @@ struct AllocationTargetsView: View {
     /// Valor em carteira hoje, por categoria.
     let current: [AssetKind: Double]
 
-    @State private var percentTexts: [AssetKind: String] = AllocationPlan.loadTargets().mapValues { AllocationTargetsView.number($0 * 100) }
+    @State private var percentTexts: [AssetKind: String] = PortfolioStore.allocationTargets.mapValues { AllocationTargetsView.number($0 * 100) }
     @State private var amountText = ""
 
     private static let brazil = Locale(identifier: "pt_BR")
@@ -68,7 +68,7 @@ struct AllocationTargetsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .onChange(of: percentTexts) {
-            AllocationPlan.saveTargets(targets)
+            PortfolioStore.setAllocationTargets(targets)
         }
     }
 
