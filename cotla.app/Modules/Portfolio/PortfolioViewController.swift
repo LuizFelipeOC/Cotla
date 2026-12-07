@@ -64,10 +64,8 @@ class PortfolioViewController: UIViewController {
         navigationItem.rightBarButtonItems?.forEach { $0.tintColor = UIColor(named: "BrandGreen") }
         navigationItem.rightBarButtonItems?.last?.accessibilityLabel = "Desempenho e proventos"
 
-        navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "person.crop.circle"), style: .plain,
-                                                           target: self, action: #selector(showAccount))
-        navigationItem.leftBarButtonItem?.tintColor          = UIColor(named: "BrandGreen")
-        navigationItem.leftBarButtonItem?.accessibilityLabel = "Perfil"
+        navigationItem.leftBarButtonItem = profileItem
+        loadProfilePhoto()
 
         // Menu de carteiras ao lado do perfil; montado de novo a cada toque para refletir a lista.
         let walletsButton = UIBarButtonItem(title: nil, image: UIImage(systemName: "wallet.bifold"), primaryAction: nil,
@@ -286,6 +284,31 @@ class PortfolioViewController: UIViewController {
         reload()
     }
 
+    // MARK: - Perfil
+
+    private lazy var profileItem: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: UIImage(systemName: "person.crop.circle"), style: .plain,
+                                   target: self, action: #selector(showAccount))
+        item.tintColor          = UIColor(named: "BrandGreen")
+        item.accessibilityLabel = "Perfil"
+        return item
+    }()
+
+    /// Foto da conta, redonda, no lugar do ícone. Sem conta, sem foto ou sem rede, fica o ícone.
+    private func loadProfilePhoto() {
+        Task {
+            let photo = await ProfileSettings.loadAvatar()
+            let size  = CGSize(width: 30, height: 30)
+
+            profileItem.image = photo.map { photo in
+                UIGraphicsImageRenderer(size: size).image { _ in
+                    UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).addClip()
+                    photo.draw(in: CGRect(origin: .zero, size: size))
+                }.withRenderingMode(.alwaysOriginal)
+            } ?? UIImage(systemName: "person.crop.circle")
+        }
+    }
+
     /// Logado: conta (sair, excluir). Sem conta: login.
     @objc private func showAccount() {
         // Entrou, saiu ou excluiu a conta: junta (ou para de enviar) a carteira de acordo.
@@ -293,6 +316,7 @@ class PortfolioViewController: UIViewController {
             self?.dismiss(animated: true) {
                 Task { await PortfolioSync.sync(from: self) }
                 Task { await ProfileSettings.pull() } // Acabou de entrar: traz tema e avisos da conta.
+                self?.loadProfilePhoto() // Trocou a foto, entrou ou saiu da conta.
             }
         }
 

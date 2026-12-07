@@ -49,6 +49,7 @@ class MainTabBarController: UITabBarController {
             UINavigationController(rootViewController: portfolioVC),
             UINavigationController(rootViewController: favoritesVC)
         ]
+        selectedIndex = 1 // Abre na Carteira.
     }
     
     private func configureStyle() {
