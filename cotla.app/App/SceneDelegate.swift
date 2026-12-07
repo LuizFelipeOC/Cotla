@@ -17,7 +17,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
            let window = UIWindow(windowScene: windowScene)
         
            let defaults = UserDefaults.standard
-           window.overrideUserInterfaceStyle = UIUserInterfaceStyle(rawValue: defaults.integer(forKey: WelcomeViewController.themeKey)) ?? .unspecified
+           window.overrideUserInterfaceStyle = ProfileSettings.theme
            window.rootViewController = defaults.bool(forKey: WelcomeViewController.seenKey) ? MainTabBarController() : WelcomeViewController()
         
            self.window = window
@@ -33,6 +33,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Roda ao abrir o app e ao voltar para ele: traz o que mudou em outro aparelho e sobe o que ficou pendente.
     func sceneWillEnterForeground(_ scene: UIScene) {
         Task { await PortfolioSync.sync(from: window?.rootViewController) }
+        Task { await ProfileSettings.pull() }
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {}

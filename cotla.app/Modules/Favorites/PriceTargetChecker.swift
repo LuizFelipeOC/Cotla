@@ -54,6 +54,8 @@ enum PriceTargetChecker {
     }
 
     private static func notify(target: PriceTargetStore.Target, price: Double) {
+        guard ProfileSettings.notificationsEnabled else { return }
+
         let content   = UNMutableNotificationContent()
         content.title = "Mira de preço atingida"
         content.body  = "\(target.name) chegou a \(price.asCurrency); sua mira era \(target.target.asCurrency)."

@@ -31,6 +31,7 @@ class PortfolioViewController: UIViewController {
         configure()
 
         NotificationCenter.default.addObserver(self, selector: #selector(portfolioReplaced), name: PortfolioStore.didReplace, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(planChanged), name: Plan.didChange, object: nil)
         refreshQuotes()
     }
 
@@ -38,6 +39,10 @@ class PortfolioViewController: UIViewController {
     @objc private func portfolioReplaced() {
         reload()
         refreshQuotes()
+    }
+
+    @objc private func planChanged() {
+        navigationItem.leftBarButtonItems?.last?.image = UIImage(systemName: Plan.isPro ? "crown.fill" : "crown")
     }
 
     /// Recarrega ao voltar para a aba, já que dá para adicionar ativos a partir da lista de cotações.
@@ -67,7 +72,16 @@ class PortfolioViewController: UIViewController {
         navigationItem.leftBarButtonItem = UIBarButtonItem(image: UIImage(systemName: "person.crop.circle"), style: .plain,
                                                            target: self, action: #selector(showAccount))
         navigationItem.leftBarButtonItem?.tintColor          = UIColor(named: "BrandGreen")
-        navigationItem.leftBarButtonItem?.accessibilityLabel = "Conta"
+        navigationItem.leftBarButtonItem?.accessibilityLabel = "Perfil"
+
+        // Menu de carteiras ao lado do perfil; montado de novo a cada toque para refletir a lista e o plano.
+        let walletsButton = UIBarButtonItem(title: nil, image: UIImage(systemName: Plan.isPro ? "crown.fill" : "crown"), primaryAction: nil,
+                                            menu: UIMenu(children: [UIDeferredMenuElement.uncached { [weak self] completion in
+            completion(self?.walletMenuItems() ?? [])
+        }]))
+        walletsButton.tintColor          = UIColor(named: "BrandGreen")
+        walletsButton.accessibilityLabel = "Carteiras e plano"
+        navigationItem.leftBarButtonItems?.append(walletsButton)
 
         let appearance = UINavigationBarAppearance()
         appearance.configureWithTransparentBackground()
@@ -225,6 +239,8 @@ class PortfolioViewController: UIViewController {
     /// Com `deletedRow`, anima a saída da linha em vez de recarregar a tabela inteira.
     private func reload(deletedRow: IndexPath? = nil) {
         positions = PortfolioStore.all()
+        let wallets = PortfolioStore.wallets()
+        navigationItem.title = wallets.count > 1 ? PortfolioStore.activeWallet.name : "Carteira"
 
         // Como no Investidor10: variação olha só o preço; rentabilidade soma os proventos recebidos.
         // As duas olham o que está em carteira; o que já foi vendido aparece no lucro realizado.
@@ -281,6 +297,7 @@ class PortfolioViewController: UIViewController {
         let close: () -> Void = { [weak self] in
             self?.dismiss(animated: true) {
                 Task { await PortfolioSync.sync(from: self) }
+                Task { await ProfileSettings.pull() } // Acabou de entrar: traz tema e avisos da conta.
             }
         }
 
@@ -292,6 +309,88 @@ class PortfolioViewController: UIViewController {
         }
 
         present(screen, animated: true)
+    }
+
+    // MARK: - Carteiras e plano
+
+    private func walletMenuItems() -> [UIMenuElement] {
+        let wallets = PortfolioStore.wallets()
+        let active  = PortfolioStore.activeWallet
+
+        let list = wallets.map { wallet in
+            UIAction(title: wallet.name, state: wallet.id == active.id ? .on : .off) { _ in
+                PortfolioStore.switchTo(wallet.id) // didReplace recarrega e atualiza as cotações.
+            }
+        }
+
+        let limitText = Plan.isPro ? nil : "\(wallets.count) de \(Plan.freeWalletLimit) no plano grátis"
+        let create = UIAction(title: "Nova carteira", subtitle: limitText, image: UIImage(systemName: "plus")) { [weak self] _ in
+            guard let self else { return }
+            guard wallets.count < Plan.walletLimit else {
+                Plan.presentPaywall(from: self, reason: "O plano grátis tem até \(Plan.freeWalletLimit) carteiras.")
+                return
+            }
+            self.askWalletName(title: "Nova carteira", current: nil) { PortfolioStore.createWallet(named: $0) }
+        }
+
+        let rename = UIAction(title: "Renomear \(active.name)", image: UIImage(systemName: "pencil")) { [weak self] _ in
+            self?.askWalletName(title: "Renomear carteira", current: active.name) { PortfolioStore.renameWallet(active.id, to: $0) }
+        }
+
+        var editing: [UIMenuElement] = [create, rename]
+        if wallets.count > 1 {
+            editing.append(UIAction(title: "Excluir \(active.name)", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
+                self?.confirmDeleteWallet(active)
+            })
+        }
+
+        let consolidated = UIAction(title: "Patrimônio consolidado", image: UIImage(systemName: "chart.pie")) { [weak self] _ in
+            guard let self else { return }
+            guard Plan.isPro else {
+                Plan.presentPaywall(from: self, reason: "Veja todas as carteiras somadas, por carteira e por categoria.")
+                return
+            }
+            let screen = UIHostingController(rootView: ConsolidatedView(wallets: PortfolioStore.wallets()))
+            screen.title = "Patrimônio consolidado"
+            screen.navigationItem.largeTitleDisplayMode = .never
+            self.navigationController?.pushViewController(screen, animated: true)
+        }
+
+        let plan = UIAction(title: Plan.isPro ? "Gerenciar assinatura Pro" : "Conhecer o Cotla Pro",
+                            image: UIImage(systemName: "crown")) { [weak self] _ in
+            guard let self else { return }
+            Plan.isPro ? Plan.manageSubscription(from: self) : Plan.presentPaywall(from: self)
+        }
+
+        return [UIMenu(title: "Carteiras", options: .displayInline, children: list),
+                UIMenu(options: .displayInline, children: editing),
+                UIMenu(options: .displayInline, children: [consolidated, plan])]
+    }
+
+    private func askWalletName(title: String, current: String?, onSave: @escaping (String) -> Void) {
+        let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.placeholder            = "Ex.: Aposentadoria"
+            field.text                   = current
+            field.autocapitalizationType = .sentences
+        }
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Salvar", style: .default) { _ in
+            let name = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespaces) ?? ""
+            if !name.isEmpty { onSave(name) }
+        })
+        present(alert, animated: true)
+    }
+
+    private func confirmDeleteWallet(_ wallet: PortfolioStore.Wallet) {
+        let alert = UIAlertController(title: "Excluir \(wallet.name)?",
+                                      message: "Os ativos e operações dessa carteira serão apagados. Isso não pode ser desfeito.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancelar", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Excluir", style: .destructive) { _ in
+            PortfolioStore.deleteWallet(wallet.id)
+        })
+        present(alert, animated: true)
     }
 
     @objc private func showPerformance() {
@@ -366,7 +465,8 @@ class PortfolioViewController: UIViewController {
                 guard let dividends = dividendsByKey[Self.key(position.kind, position.symbol)] else { return [] }
                 return position.upcomingDividends(from: dividends, today: today)
             }
-            PortfolioNotifications.schedule(positions: current, dividends: upcomingDividends, today: today)
+            // Vencimentos de todas as carteiras, não só da aberta; proventos só da aberta (são os que foram buscados).
+            PortfolioNotifications.schedule(positions: PortfolioStore.wallets().flatMap(\.positions), dividends: upcomingDividends, today: today)
 
             // Renda fixa: rende com o CDI do BCB desde a aplicação e vale o líquido de um resgate hoje.
             // Falha no BCB mantém o último valor calculado.

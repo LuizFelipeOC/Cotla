@@ -17,6 +17,8 @@ enum PortfolioNotifications {
     }
 
     static func schedule(positions: [PositionEntity], dividends: [UpcomingDividend], today: String) {
+        guard ProfileSettings.notificationsEnabled else { return }
+
         var requests = positions.compactMap { position -> UNNotificationRequest? in
             guard let fixedIncome = position.fixedIncome, let maturity = fixedIncome.maturity,
                   !position.isClosed, !fixedIncome.isMatured(on: today) else { return nil }
